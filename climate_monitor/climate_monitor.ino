@@ -70,3 +70,23 @@ volatile float humidMinThresh = 0, humidMaxThresh = 100;
 volatile float pressMinThresh = 900, pressMaxThresh = 1000;
 
 // ================================= DATA PRINTS ===================================================
+
+//Prints used for serial debug
+void printValues() {
+  Serial.print("Temperature = ");
+  Serial.print(temperature);
+  Serial.println(" *C");
+
+  Serial.print("Humidity = ");
+  Serial.print(humidity);
+  Serial.println("%");
+
+  Serial.print("Pressure = ");
+  Serial.print(pressure);
+  Serial.println(" hPa");
+
+  Serial.println("==============");
+}
+
+//Creating JSON data for WEBUI
+void createJSONData() {
