@@ -90,3 +90,19 @@ void printValues() {
 
 //Creating JSON data for WEBUI
 void createJSONData() {
+  doc["device"] = "ESP_32";
+  doc["sensor_type"] = "BME_280";
+
+  doc["temperature"] = temperature;
+  doc["humidity"] = humidity;
+  doc["pressure"] = pressure;
+
+  doc["tempMinThresh"] = tempMinThresh;
+  doc["tempMaxThresh"] = tempMaxThresh;
+  doc["humidMinThresh"] = humidMinThresh;
+  doc["humidMaxThresh"] = humidMaxThresh;
+  doc["pressMinThresh"] = pressMinThresh;
+  doc["pressMaxThresh"] = pressMaxThresh;
+}
+
+void updateLED() {
