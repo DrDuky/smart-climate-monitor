@@ -106,3 +106,173 @@ void createJSONData() {
 }
 
 void updateLED() {
+  String html = R"rawliteral(
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test</title>
+  </head>
+  <body>
+  <h1>BME280 Sensor readings</h1>
+  <section>
+  <h2>Temperature: <span id="temperature">0°C</h2></span>
+  <h3 style="font-weight: normal">
+  Threshold (current: <span id="currentmintemp">0-<span id="currentmaxtemp">0</span>°C):</span>
+  <span id="thresholdtemp" style="padding: 3px"
+  ><input
+  type="number"
+  id="tempMinThresh"
+  placeholder="min"
+  min="0"
+  max="100"
+  /><button
+  onclick="setThreshold('tempMinThresh')"
+  style="
+  background-color: white;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 7px;
+  <h2>Temperature: <span id="temperature">0°C</span></h2>
+  >
+  Set</button
+  ><input
+  type="number"
+  id="tempMaxThresh"
+  placeholder="max"
+  min="0"
+  max="100"
+  /><button
+  onclick="setThreshold('tempMaxThresh')"
+  style="
+  background-color: white;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 7px;
+  "
+  >
+  Set
+  </button></span
+  >
+  </h3>
+  </section>
+  <section>
+  <h2>Humidity: <span id="humidity">0%</h2></span>
+  <h3 style="font-weight: normal">
+  Threshold (current: <span id="currentminhumid">0-<span id="currentmaxhumid">0</span>%):</span>
+  <span id="thresholdhumid" style="padding: 3px"
+  ><input
+  type="number"
+  id="humidMinThresh"
+  placeholder="min"
+  min="0"
+  max="100"
+  /><button
+  onclick="setThreshold('humidMinThresh')"
+  style="
+  background-color: white;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 7px;
+  <h2>Humidity: <span id="humidity">0%</span></h2>
+  >
+  Set</button
+  ><input
+  type="number"
+  id="humidMaxThresh"
+  placeholder="max"
+  min="0"
+  max="100"
+  /><button
+  onclick="setThreshold('humidMaxThresh')"
+  style="
+  background-color: white;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 7px;
+  "
+  >
+  Set
+  </button></span
+  >
+  </h3>
+  </section>
+  <section>
+  <h2>Air Pressure: <span id="pressure">0hPa</h2></span>
+  <h3 style="font-weight: normal">
+  Threshold (current: <span id="currentminpress">0-<span id="currentmaxpress">0</span>hPa):</span>
+  <span id="thresholdpress" style="padding: 3px"
+  ><input
+  type="number"
+  id="pressMinThresh"
+  placeholder="min"
+  min="0"
+  max="100"
+  /><button
+  onclick="setThreshold('pressMinThresh')"
+  style="
+  background-color: white;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 7px;
+  <h2>Air Pressure: <span id="pressure">0hPa</span></h2>
+  >
+  Set</button
+  ><input
+  type="number"
+  id="pressMaxThresh"
+  placeholder="max"
+  min="0"
+  max="100"
+  /><button
+  onclick="setThreshold('pressMaxThresh')"
+  style="
+  background-color: white;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 7px;
+  "
+  >
+  Set
+  </button></span
+  >
+  </h3>
+  </section>
+  <script>
+  function getReadings() {
+    fetch("/data")
+    .then((response) => response.json())
+    .then((data) => {
+      document.getElementById("temperature").innerHTML = data.temperature;
+      document.getElementById("humidity").innerHTML = data.humidity;
+      document.getElementById("pressure").innerHTML = data.pressure;
+      document.getElementById("currentmintemp").innerHTML = data.tempMinThresh;
+      document.getElementById("currentmaxtemp").innerHTML = data.tempMaxThresh;
+      document.getElementById("currentminhumid").innerHTML = data.humidMinThresh;
+      document.getElementById("currentmaxhumid").innerHTML = data.humidMaxThresh;
+      document.getElementById("currentminpress").innerHTML = data.pressMinThresh;
+      document.getElementById("currentmaxpress").innerHTML = data.pressMaxThresh;
+    });
+    console.log("getting readings");
+    setTimeout(getReadings, 1000);
+  }
+  getReadings();
+  function setThreshold(newThreshold) {
+    const value = document.getElementById(newThreshold).value;
+    fetch('/' + newThreshold, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [newThreshold]: value }),
+    })
+  }
+  </script>
+  </body>
+  </html>
+  )rawliteral";
+
+  server.send(200, "text/html", html);
+}
+
+//============================== VOID LOOP STARTS HERE ======================================
