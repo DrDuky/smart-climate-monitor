@@ -106,6 +106,87 @@ void createJSONData() {
 }
 
 void updateLED() {
+
+// Handling the button count
+void handleButtonPress() {
+  buttonCount++;
+  if (buttonCount > 3) { // Reset to 0 after the last option
+    buttonCount = 0;
+  }
+}
+
+//Menu functions
+void menuFunction() {
+  if (buttonCount == 0) {
+    // Display current temperature
+    displaytemp();
+    displayhumid();
+    displaypress();
+    displayinfo(); // Show "Press for more info"
+  } else if (buttonCount == 1) {
+    // Display humidity graph
+    displayhumid();
+    humidGraph();
+  } else if (buttonCount == 2) {
+    // Display pressure graph
+    displaypress();
+    pressureGraph();
+  } else if (buttonCount == 3) {
+    // Display temperature trend graph
+    displaytemp();
+    tempGraph();
+  }
+}
+
+//Bootup display test and logo
+void testscrolltext(void) {
+  display.clearDisplay();
+  display.setTextSize(2); // Font size or scale
+  display.setTextColor(SSD1306_WHITE); //font color needs to be white on monochrome OLED
+  display.setCursor(10, 0); //Sets postion on display
+  display.println(F("IoT PBL")); //text to be ptined
+  display.display(); // Keeps the text on display
+  delay(1000);
+}
+
+//Function for diplaying temp on OLED
+void displaytemp() {
+  display.setCursor(0, 48);
+  display.print(F("T(C):"));
+  display.print(temperature); //Displays temp value
+}
+
+void displayhumid() {
+  display.setCursor(0, 16);
+  display.print(F("H(%):"));
+  display.print(humidity);
+}
+
+//Fucntion for displaying pressure in hPa on OLED
+void displaypress() {
+  display.setCursor(0, 32);
+  display.print(F("P:"));
+  display.print(pressure);
+}
+
+//Function for scrolling info line
+void displayinfo() {
+  const char* infoArray[] = {"Press ","Button", "For ", "More ", "Info "};
+  display.setCursor(32, 0);
+  if (millis() - lastDisplayUpdate > 1000) {
+    lastDisplayUpdate = currentMillis;
+    display.setTextSize(2);
+    display.setTextColor(SSD1306_WHITE);
+    display.println(F(infoArray[infoIndex]));
+    display.display();
+    delay(1000);
+    infoIndex++;
+  }
+  if (infoIndex >= 5) {
+    infoIndex = 0;
+  }
+}
+void handleData() {
   String html = R"rawliteral(
   <!DOCTYPE html>
   <html lang="en">
