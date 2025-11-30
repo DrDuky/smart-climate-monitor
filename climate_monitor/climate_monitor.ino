@@ -187,6 +187,49 @@ void displayinfo() {
   }
 }
 void handleData() {
+  createJSONData();
+  server.send(200, "application/json", doc.as<String>());
+}
+
+//Duke please add some comments explaining your code
+void handleTtmin() {
+  String json = server.arg("plain");
+  DynamicJsonDocument doc(256);
+  DeserializationError error = deserializeJson(doc, json);
+  tempMinThresh = doc["tempMinThresh"];
+}
+void handleTtmax() {
+  String json = server.arg("plain");
+  DynamicJsonDocument doc(256);
+  DeserializationError error = deserializeJson(doc, json);
+  tempMaxThresh = doc["tempMaxThresh"];
+}
+void handleThmin() {
+  String json = server.arg("plain");
+  DynamicJsonDocument doc(256);
+  DeserializationError error = deserializeJson(doc, json);
+  humidMinThresh = doc["humidMinThresh"];
+}
+void handleThmax() {
+  String json = server.arg("plain");
+  DynamicJsonDocument doc(256);
+  DeserializationError error = deserializeJson(doc, json);
+  humidMaxThresh = doc["humidMaxThresh"];
+}
+void handleTpmin() {
+  String json = server.arg("plain");
+  DynamicJsonDocument doc(256);
+  DeserializationError error = deserializeJson(doc, json);
+  pressMinThresh = doc["pressMinThresh"];
+}
+void handleTpmax() {
+  String json = server.arg("plain");
+  DynamicJsonDocument doc(256);
+  DeserializationError error = deserializeJson(doc, json);
+  pressMaxThresh = doc["pressMaxThresh"];
+}
+
+void handleRoot() {
   String html = R"rawliteral(
   <!DOCTYPE html>
   <html lang="en">
