@@ -106,6 +106,34 @@ void createJSONData() {
 }
 
 void updateLED() {
+  bool tempOK = (temperature >= tempMinThresh && temperature <= tempMaxThresh);
+  bool humidOK = (humidity >= humidMinThresh && humidity <= humidMaxThresh);
+  bool pressOK = (pressure >= pressMinThresh && pressure <= pressMaxThresh);
+
+  int conditionOK = tempOK + humidOK + pressOK;
+
+  // conditions good = green led
+  if (conditionOK == 3) {
+    digitalWrite(RED_LED, LOW);
+    digitalWrite(GREEN_LED, HIGH);
+    digitalWrite(BLUE_LED, LOW);
+  }
+  // 1 or 2 conditions bad = yellow (red + green)
+  else if (conditionOK == 2 || conditionOK == 1) {
+    digitalWrite(RED_LED, HIGH);
+    digitalWrite(GREEN_LED, HIGH);
+    digitalWrite(BLUE_LED, LOW);
+  }
+  // ALL bad = red
+  else {
+    digitalWrite(RED_LED, HIGH);
+    digitalWrite(GREEN_LED, LOW);
+    digitalWrite(BLUE_LED, LOW);
+  }
+}
+
+//Graphing functions
+void tempGraph() {
 
 // Handling the button count
 void handleButtonPress() {
