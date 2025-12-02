@@ -135,6 +135,52 @@ void updateLED() {
 //Graphing functions
 void tempGraph() {
 
+void setup() {
+  Serial.begin(115200);
+  WiFi.softAP(ssid, password);
+  server.on("/", handleRoot);
+  server.on("/data", handleData);
+  server.on("/tempMinThresh", handleTtmin);
+  server.on("/tempMaxThresh", handleTtmax);
+  server.on("/humidMinThresh", handleThmin);
+  server.on("/humidMaxThresh", handleThmax);
+  server.on("/pressMinThresh", handleTpmin);
+  server.on("/pressMaxThresh", handleTpmax);
+  server.begin();
+
+  pinMode(RED_LED, OUTPUT); // defining as outputs
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(BLUE_LED, OUTPUT);
+
+  digitalWrite(RED_LED, LOW); // Start as all off here
+  digitalWrite(GREEN_LED, LOW);
+  digitalWrite(BLUE_LED, LOW);
+
+  bool status = bme.begin(0x76); // Initializes the sensor with status
+  if (!status) {
+    Serial.println("Sensor Error");
+    while (1)
+    ;
+  }
+
+  // SSD1306_SWITCHCAPVCC = generate display voltage from 3.3V internally
+  if (!display.begin(SSD1306_SWITCHCAPVCC)) {
+    Serial.println(F("SSD1306 allocation failed"));
+    while (1)
+    ;
+  }
+
+  testscrolltext(); //Function for intro text
+  delay(1000);
+  lastDisplayUpdate= millis();
+  display.clearDisplay();
+
+  pinMode(BUTTON_PIN, INPUT_PULLUP); // Set button pin as input with internal pull-up
+  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), handleButtonPress, FALLING); // Trigger on falling edge
+}
+
+//================================ DISPLAY FUNCTIONS ======================================
+
 // Handling the button count
 void handleButtonPress() {
   buttonCount++;
@@ -428,3 +474,42 @@ void handleRoot() {
 }
 
 //============================== VOID LOOP STARTS HERE ======================================
+void loop() {
+  static unsigned long lastDisplayUpdate = 0; // Var to store a value for slowing refresh rate
+  unsigned long currentMillis = millis(); // Get the current time
+  temperature = bme.readTemperature();
+  humidity = bme.readHumidity();
+  pressure = bme.readPressure() / 100.0F;
+  updateLED();
+
+  // Store sensor data in buffers
+  if (dataCount < MAX_DATA_POINTS) {
+    tempBuffer[dataCount] = temperature;
+    humidBuffer[dataCount] = humidity;
+    pressBuffer[dataCount] = pressure;
+    dataCount++;
+  } else {
+    // Shift data buffers
+    for (int j = 0; j < MAX_DATA_POINTS - 1; j++) {
+      tempBuffer[j] = tempBuffer[j + 1];
+      humidBuffer[j] = humidBuffer[j + 1];
+      pressBuffer[j] = pressBuffer[j + 1];
+    }
+    // Add new reading to the end
+    tempBuffer[MAX_DATA_POINTS - 1] = temperature;
+    humidBuffer[MAX_DATA_POINTS - 1] = humidity;
+    pressBuffer[MAX_DATA_POINTS - 1] = pressure;
+  }
+
+  // Update display if it's time
+  if (millis() - lastDisplayUpdate > 500) {
+    lastDisplayUpdate = currentMillis;
+    display.clearDisplay();
+    menuFunction(); // Call the function to display based on buttonCount
+    display.display();
+    printValues(); // This prints everything to the serial monitor
+    createJSONData();
+    server.handleClient();
+    delay(10);
+  }
+}
