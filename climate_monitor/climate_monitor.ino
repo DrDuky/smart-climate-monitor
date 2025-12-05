@@ -172,6 +172,60 @@ void humidGraph() {
 }
 
 void pressureGraph() {
+  display.clearDisplay();
+
+  // Set text properties for the title
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Pressure Graph"));
+
+  if (dataCount < 2) {
+    // Not enough points to draw the graph
+    display.setTextSize(1);
+    display.setCursor(0, 16);
+    display.println(F("Insufficient data"));
+    display.display();
+    return;
+  }
+
+  // Find the current min and max values
+  float currentMin = pressBuffer[0];
+  float currentMax = pressBuffer[0];
+
+  for (int j = 1; j < dataCount; j++) {
+    if (pressBuffer[j] < currentMin) {
+      currentMin = pressBuffer[j];
+    }
+    if (pressBuffer[j] > currentMax) {
+      currentMax = pressBuffer[j];
+    }
+  }
+
+  // Calculate range
+  float range = currentMax - currentMin;
+
+  // Adjust the range based on typical pressure values
+  currentMin = min(950.0, currentMin - (range * 0.05)); // Ensure we don't go below 950
+  currentMax = max(1100.0, currentMax + (range * 0.05)); // Cap max at 1100
+
+  // Draw the graph with dynamic min/max values
+  for (int j = 0; j < dataCount - 1; j++) {
+    int x1 = map(j, 0, MAX_DATA_POINTS - 1, 0, SCREEN_WIDTH - 1);
+    int y1 = map(pressBuffer[j], currentMin, currentMax, SCREEN_HEIGHT - 1, 0);
+    int x2 = map(j + 1, 0, MAX_DATA_POINTS - 1, 0, SCREEN_WIDTH - 1);
+    int y2 = map(pressBuffer[j + 1], currentMin, currentMax, SCREEN_HEIGHT - 1, 0);
+
+    // Ensure the coordinates are within bounds
+    if (y1 >= 0 && y1 < SCREEN_HEIGHT && y2 >= 0 && y2 < SCREEN_HEIGHT) {
+      display.drawLine(x1, y1, x2, y2, WHITE);
+    }
+  }
+
+  display.display(); // Refresh the display
+}
+
+// =========================== VOID SETUP ============================================
 
 void setup() {
   Serial.begin(115200);
