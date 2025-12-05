@@ -134,6 +134,44 @@ void updateLED() {
 
 //Graphing functions
 void tempGraph() {
+  display.clearDisplay();
+  // Set text properties for the title
+  display.setTextSize(1); // Size of title
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0); // Position for title
+  display.println(F("Temperature Graph")); // Title for the graph
+
+  // Code to draw the graph remains unchanged
+  for (int j = 0; j < dataCount - 1; j++) {
+    int x1 = map(j, 0, MAX_DATA_POINTS - 1, 0, SCREEN_WIDTH - 1);
+    int y1 = map(tempBuffer[j], 0, 50, SCREEN_HEIGHT - 1, 0);
+    int x2 = map(j + 1, 0, MAX_DATA_POINTS - 1, 0, SCREEN_WIDTH - 1);
+    int y2 = map(tempBuffer[j + 1], 0, 50, SCREEN_HEIGHT - 1, 0);
+    display.drawLine(x1, y1, x2, y2, WHITE);
+  }
+  display.display(); // Refresh the display
+}
+
+void humidGraph() {
+  display.clearDisplay();
+  // Set text properties for the title
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Humidity Graph")); // Title for the graph
+
+  // Code to draw the graph remains unchanged
+  for (int j = 0; j < dataCount - 1; j++) {
+    int x1 = map(j, 0, MAX_DATA_POINTS - 1, 0, SCREEN_WIDTH - 1);
+    int y1 = map(humidBuffer[j], 0, 100, SCREEN_HEIGHT - 1, 0);
+    int x2 = map(j + 1, 0, MAX_DATA_POINTS - 1, 0, SCREEN_WIDTH - 1);
+    int y2 = map(humidBuffer[j + 1], 0, 100, SCREEN_HEIGHT - 1, 0);
+    display.drawLine(x1, y1, x2, y2, WHITE);
+  }
+  display.display(); // Refresh the display
+}
+
+void pressureGraph() {
 
 void setup() {
   Serial.begin(115200);
